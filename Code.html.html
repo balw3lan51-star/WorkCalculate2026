@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الدوام المرن وساعات العمل - فترة الصيف 2026</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+
+        :root {
+            --primary-color: #0f5132;
+            --primary-light: #d1e7dd;
+            --primary-dark: #0a3622;
+            --accent-color: #0d6efd;
+            --accent-light: #cff4fc;
+            --text-main: #212529;
+            --text-muted: #6c757d;
+            --bg-main: #f8f9fa;
+            --bg-card: #ffffff;
+            --border-color: #dee2e6;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 24px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+            color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 16px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-main);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .radio-group input[type="radio"] {
+            display: none;
+        }
+
+        .radio-group input[type="radio"]:checked + .radio-label {
+            background-color: var(--primary-light);
+            border-color: var(--primary-color);
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        input[type="time"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            transition: border-color 0.2s ease;
+        }
+
+        input[type="time"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            margin-top: 24px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Results Styles */
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .result-value {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text-main);
+        }
+
+        .result-value.highlight {
+            color: var(--accent-color);
+            background-color: var(--accent-light);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 15px;
+        }
+
+        .result-value.important {
+            color: #dc3545;
+            background-color: #f8d7da;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 15px;
+        }
+
+        .result-value.success {
+            color: var(--primary-color);
+            background-color: var(--primary-light);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 15px;
+        }
+
+        .badge-info {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            background-color: var(--bg-main);
+            border-left: 4px solid var(--primary-color);
+            font-size: 13px;
+            border-radius: 0 6px 6px 0;
+            margin-top: 15px;
+        }
+
+        .tables-section {
+            margin-top: 30px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: center;
+            background: #fff;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 700;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--bg-main);
+        }
+
+        .table-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 15px 0 8px 0;
+            color: var(--primary-dark);
+        }
+
+        .note-box {
+            background-color: #fff3cd;
+            border-right: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-top: 15px;
+            color: #664d03;
+        }
+
+        .footer-credits {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 25px;
+            padding: 10px;
+            border-top: 1px solid var(--border-color);
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>حاسبة الدوام المرن الذكية (فترة الصيف 2026)</h1>
+        <p>مخصصة لحساب مواعيد التواجد والانصراف والاستئذانات بناءً على التعاميم الرسمية لحساب ساعات العمل</p>
+    </header>
+
+    <div class="grid">
+        <!-- قسم الإدخال -->
+        <div class="card">
+            <div class="card-title">
+                <span>⏱️</span> بيانات البصمة والدخول
+            </div>
+            
+            <div class="form-group">
+                <label>الجنس</label>
+                <div class="radio-group">
+                    <input type="radio" id="gender-female" name="gender" value="female" checked onchange="calculate()">
+                    <label for="gender-female" class="radio-label">👩 إناث</label>
+                    
+                    <input type="radio" id="gender-male" name="gender" value="male" onchange="calculate()">
+                    <label for="gender-male" class="radio-label">👨 ذكور</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="arrival-time">وقت بصمة الدخول الفعلي أو المتوقع</label>
+                <input type="time" id="arrival-time" value="07:00" onchange="calculate()" oninput="calculate()">
+            </div>
+
+            <div class="form-group">
+                <label for="leave-type">حالة الاستئذان</label>
+                <select id="leave-type" onchange="toggleLeaveInput(); calculate();">
+                    <option value="none">بدون استئذان</option>
+                    <option value="entry">استئذان دخول (صباحي)</option>
+                    <option value="exit">استئذان انصراف (مسائي)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="leave-time-container" style="display: none;">
+                <label id="leave-time-label" for="leave-time">وقت الخروج/الدخول الفعلي للاستئذان</label>
+                <input type="time" id="leave-time" onchange="calculate()" oninput="calculate()">
+            </div>
+
+            <button class="btn" onclick="calculate()">تحديث الحسابات 🔁</button>
+        </div>
+
+        <!-- قسم النتائج -->
+        <div class="card">
+            <div class="card-title">
+                <span>📊</span> النتائج والتحليل الاحترافي
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">حالة فترة الدخول:</span>
+                <span id="res-period-status" class="result-value success">-</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">وقت الانصراف المستحق الفعلي:</span>
+                <span id="res-exit-time" class="result-value highlight">-</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">بصمة إثبات التواجد (من):</span>
+                <span id="res-presence-start" class="result-value">-</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">بصمة إثبات التواجد (إلى):</span>
+                <span id="res-presence-end" class="result-value">-</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">الحد الأقصى لاستئذان الدخول:</span>
+                <span id="res-max-entry-leave" class="result-value">-</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">الحد الأقصى لاستئذان الانصراف:</span>
+                <span id="res-max-exit-leave" class="result-value">-</span>
+            </div>
+
+            <div class="result-item" id="res-deduction-row" style="display:none;">
+                <span class="result-label">المدد المستقطعة من الاستئذان:</span>
+                <span id="res-deduction-value" class="result-value important">-</span>
+            </div>
+
+            <div class="badge-info" id="res-tip">
+                قم بتغيير وقت الحضور أو خيارات الاستئذان لمشاهدة تحديث الحسابات تلقائياً بما يطابق الجداول الرسمية.
+            </div>
+        </div>
+    </div>
+
+    <!-- جداول مرجعية مدمجة -->
+    <div class="card tables-section">
+        <div class="card-title">
+            <span>📅</span> جداول الدوام المرن الرسمية (أوقات الصيف 2026)
+        </div>
+        
+        <div class="table-title">1. في حال عدم استخدام فترة السماح الـ 30 دقيقة صباحاً</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>وقت الحضور</th>
+                        <th>الانصراف (إناث)</th>
+                        <th>الانصراف (ذكور)</th>
+                        <th>إثبات التواجد (من)</th>
+                        <th>إثبات التواجد (إلى)</th>
+                        <th>استئذان دخول</th>
+                        <th>استئذان انصراف (إناث)</th>
+                        <th>استئذان انصراف (ذكور)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>07:00</td><td>12:15</td><td>12:30</td><td>09:01</td><td>10:00</td><td>10:00</td><td>09:15</td><td>09:30</td></tr>
+                    <tr><td>07:15</td><td>12:30</td><td>12:45</td><td>09:16</td><td>10:15</td><td>10:15</td><td>09:30</td><td>09:45</td></tr>
+                    <tr><td>07:30</td><td>12:45</td><td>13:00</td><td>09:31</td><td>10:30</td><td>10:30</td><td>09:45</td><td>10:00</td></tr>
+                    <tr><td>07:45</td><td>13:00</td><td>13:15</td><td>09:46</td><td>10:45</td><td>10:45</td><td>10:00</td><td>10:15</td></tr>
+                    <tr><td>08:00</td><td>13:15</td><td>13:30</td><td>10:01</td><td>11:00</td><td>11:00</td><td>10:15</td><td>10:30</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-title">2. في حال استخدام فترة السماح الـ 30 دقيقة (الحضور بين 08:01 و 08:30)</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>وقت الحضور</th>
+                        <th>الانصراف (إناث)</th>
+                        <th>الانصراف (ذكور)</th>
+                        <th>إثبات التواجد (من)</th>
+                        <th>إثبات التواجد (إلى)</th>
+                        <th>استئذان دخول</th>
+                        <th>استئذان انصراف (إناث)</th>
+                        <th>استئذان انصراف (ذكور)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>08:01 إلى 08:30</td>
+                        <td>13:45 (ثابت)</td>
+                        <td>14:00 (ثابت)</td>
+                        <td>10:01 (ثابت)</td>
+                        <td>11:00 (ثابت)</td>
+                        <td>11:00 (ثابت)</td>
+                        <td>10:45 (ثابت)</td>
+                        <td>11:00 (ثابت)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="note-box">
+            📌 <b>ملاحظة هامة:</b> الأوقات المذكورة في الجداول تتبع الضوابط الرسمية المدرجة بالتعميم الصيفي لعام 2026. يرجى دائماً مراجعة برنامج ديوان الخدمة المدنية الرسمي للتأكد النهائي.
+        </div>
+    </div>
+
+    <!-- التوقيع والحقوق المطلوبة -->
+    <div class="footer-credits">
+        تم بعمل الموظفة بلقيس سلمان البذالي
+    </div>
+</div>
+
+<script>
+    function timeToMins(timeStr) {
+        if(!timeStr) return 0;
+        const [h, m] = timeStr.split(':').map(Number);
+        return h * 60 + m;
+    }
+
+    function minsToTime(mins) {
+        if(mins < 0) mins = (mins + 24 * 60) % (24 * 60);
+        const h = Math.floor(mins / 60) % 24;
+        const m = mins % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function toggleLeaveInput() {
+        const leaveType = document.getElementById('leave-type').value;
+        const container = document.getElementById('leave-time-container');
+        const label = document.getElementById('leave-time-label');
+        const leaveInput = document.getElementById('leave-time');
+        
+        if (leaveType === 'none') {
+            container.style.display = 'none';
+        } else {
+            container.style.display = 'block';
+            if (leaveType === 'entry') {
+                label.innerText = "وقت دخولك الفعلي للمكتب (بعد استئذان الدخول):";
+                if(!leaveInput.value) leaveInput.value = "09:30";
+            } else {
+                label.innerText = "وقت خروجك الفعلي من المكتب (قبل انتهاء الدوام):";
+                if(!leaveInput.value) leaveInput.value = "11:00";
+            }
+        }
+    }
+
+    function calculate() {
+        const gender = document.querySelector('input[name="gender"]:checked').value;
+        const arrivalStr = document.getElementById('arrival-time').value;
+        const leaveType = document.getElementById('leave-type').value;
+        const leaveTimeStr = document.getElementById('leave-time').value;
+
+        if (!arrivalStr) return;
+
+        let arrivalMins = timeToMins(arrivalStr);
+        
+        // الأوقات المرجعية الأساسية بالدقائق
+        const minStart = timeToMins("07:00");
+        const normalEnd = timeToMins("08:00");
+        const maxGrace = timeToMins("08:30");
+
+        let statusText = "";
+        let statusClass = "success";
+        let exitMins = 0;
+        let presStartMins = 0;
+        let presEndMins = 0;
+        let maxEntryLeaveMins = 0;
+        let maxExitLeaveMins = 0;
+        
+        // إذا بصم قبل الـ 7 يُحسب كأنّه حضر 7 تماماً
+        if (arrivalMins < minStart) {
+            arrivalMins = minStart;
+        }
+
+        // تفصيل الحالات بناء على جدول التعميم الصيفي 2026 المرفق
+        if (arrivalMins >= minStart && arrivalMins <= normalEnd) {
+            statusText = "دوام طبيعي (لم يتم استخدام فترة السماح الصباحية)";
+            statusClass = "success";
+            
+            exitMins = arrivalMins + (gender === 'female' ? (5 * 60 + 15) : (5 * 60 + 30));
+            
+            presStartMins = arrivalMins + (2 * 60 + 1);
+            presEndMins = arrivalMins + (3 * 60);
+            
+            maxEntryLeaveMins = arrivalMins + (3 * 60);
+            maxExitLeaveMins = exitMins - (3 * 60);
+            
+        } else if (arrivalMins > normalEnd && arrivalMins <= maxGrace) {
+            statusText = "مستفيد من فترة السماح (يُحسب الانصراف على أساس سقف الـ 8:30)";
+            statusClass = "highlight";
+            
+            exitMins = (gender === 'female') ? timeToMins("13:45") : timeToMins("14:00");
+            presStartMins = timeToMins("10:01");
+            presEndMins = timeToMins("11:00");
+            
+            maxEntryLeaveMins = timeToMins("11:00");
+            maxExitLeaveMins = (gender === 'female') ? timeToMins("10:45") : timeToMins("11:00");
+            
+        } else {
+            statusText = "تأخير عن الحد الأقصى للدوام المرن (يُحتسب تأخير رسمي)";
+            statusClass = "important";
+            
+            exitMins = (gender === 'female') ? timeToMins("13:45") : timeToMins("14:00");
+            presStartMins = timeToMins("10:01") + (arrivalMins - maxGrace);
+            presEndMins = timeToMins("11:00") + (arrivalMins - maxGrace);
+            
+            maxEntryLeaveMins = timeToMins("11:00");
+            maxExitLeaveMins = (gender === 'female') ? timeToMins("10:45") : timeToMins("11:00");
+        }
+
+        document.getElementById('res-period-status').innerText = statusText;
+        document.getElementById('res-period-status').className = `result-value ${statusClass}`;
+        document.getElementById('res-exit-time').innerText = minsToTime(exitMins);
+        document.getElementById('res-presence-start').innerText = minsToTime(presStartMins);
+        document.getElementById('res-presence-end').innerText = minsToTime(presEndMins);
+        document.getElementById('res-max-entry-leave').innerText = minsToTime(maxEntryLeaveMins);
+        document.getElementById('res-max-exit-leave').innerText = minsToTime(maxExitLeaveMins);
+
+        const deductionRow = document.getElementById('res-deduction-row');
+        if (leaveType !== 'none' && leaveTimeStr) {
+            deductionRow.style.display = 'flex';
+            const leaveMins = timeToMins(leaveTimeStr);
+            let deductionText = "";
+            
+            if (leaveType === 'entry') {
+                let baseWorkStart = (arrivalMins > normalEnd && arrivalMins <= maxGrace) ? timeToMins("08:00") : minStart;
+                if (leaveMins > baseWorkStart) {
+                    let diff = leaveMins - baseWorkStart;
+                    let hrs = Math.floor(diff / 60);
+                    let mns = diff % 60;
+                    deductionText = `استهلاك ${hrs} ساعة و ${mns} دقيقة من رصيد الاستئذانات الصباحي.`;
+                } else {
+                    deductionText = "وقت الدخول المختار يسبق الدوام الفعلي، لا يوجد خصم.";
+                }
+            } else if (leaveType === 'exit') {
+                if (leaveMins < exitMins) {
+                    let diff = exitMins - leaveMins;
+                    let hrs = Math.floor(diff / 60);
+                    let mns = diff % 60;
+                    deductionText = `استهلاك ${hrs} ساعة و ${mns} دقيقة من رصيد الاستئذانات المسائي.`;
+                } else {
+                    deductionText = "وقت الخروج المختار بعد أو يطابق وقت انصرافك المستحق، لا يوجد خصم.";
+                }
+            }
+            document.getElementById('res-deduction-value').innerText = deductionText;
+        } else {
+            deductionRow.style.display = 'none';
+        }
+
+        const tipBox = document.getElementById('res-tip');
+        if (arrivalMins >= minStart && arrivalMins <= normalEnd) {
+            tipBox.innerText = `💡 نصيحة مخصصة: بما أنك تبصم الساعة ${arrivalStr}، التزم بالبصمة الثانية لإثبات التواجد بين الساعة ${minsToTime(presStartMins)} و ${minsToTime(presEndMins)} لتجنب المساءلة الحسابية.`;
+        } else if (arrivalMins > normalEnd && arrivalMins <= maxGrace) {
+            tipBox.innerText = `💡 تنبيه الدوام المرن: حضورك بعد الساعة 8:00 يفعّل تمديد وقت انصرافك تلقائياً ليكون ثابتاً في الساعة ${minsToTime(exitMins)}، بينما تظل بصمة التواجد ثابتة حتى الساعة 11:00 صباحاً.`;
+        }
+    }
+
+    window.onload = function() {
+        calculate();
+    };
+</script>
+
+</body>
+</html>
